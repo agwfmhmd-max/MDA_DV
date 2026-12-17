@@ -23,7 +23,7 @@ export function MessagesManager() {
     },
   });
 
-  const invalidate = () => void queryClient.invalidateQueries({ queryKey: ["admin", "messages"] });
+  const invalidate = () => void queryClient.invalidateQueries({ queryKey: ["admin"] });
 
   const markRead = useMutation({
     mutationFn: async (id: string) => {

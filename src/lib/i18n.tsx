@@ -544,6 +544,83 @@ Object.assign(ar, {
   "admin.import.done": "تم الاستيراد",
 });
 
+// ---- Texts that used to be hard-coded in components (now editable in Dashboard → Site Texts) ----
+Object.assign(en, {
+  "hero.card.badge": "MDA · 2026",
+  "hero.card.value1": "5+",
+  "hero.card.value2": "BCM",
+  "hero.card.value3": "5",
+  "hero.scroll": "Scroll",
+  "about.pillar1": "Banking · Finance · Insurance",
+  "about.pillar2": "Software & Web Development",
+  "about.pillar3": "ISCAE · Banque et Assurance",
+  "skills.proficiency": "Proficiency",
+  "contact.direct": "Direct channels",
+  "footer.backToTop": "Back to top",
+  "footer.nav": "Navigate",
+  "footer.connect": "Connect",
+  "admin.unread": "Unread messages",
+  "admin.quick": "Quick actions",
+  "admin.recentMessages": "Latest messages",
+  "admin.viewAll": "View all",
+  "admin.color.pick": "Pick a color",
+  "admin.color.reset": "Reset to default",
+  "admin.color.hint": "Hex (#0f766e) or any CSS color. Leave empty to use the default theme.",
+  "admin.settings.hint":
+    "Site title and description (also used for SEO and the browser tab), brand colors and favicon.",
+});
+
+Object.assign(fr, {
+  "hero.card.badge": "MDA · 2026",
+  "hero.card.value1": "5+",
+  "hero.card.value2": "BCM",
+  "hero.card.value3": "5",
+  "hero.scroll": "Défiler",
+  "about.pillar1": "Banque · Finance · Assurance",
+  "about.pillar2": "Développement logiciel & web",
+  "about.pillar3": "ISCAE · Banque et Assurance",
+  "skills.proficiency": "Niveau",
+  "contact.direct": "Canaux directs",
+  "footer.backToTop": "Retour en haut",
+  "footer.nav": "Navigation",
+  "footer.connect": "Me suivre",
+  "admin.unread": "Messages non lus",
+  "admin.quick": "Actions rapides",
+  "admin.recentMessages": "Derniers messages",
+  "admin.viewAll": "Tout voir",
+  "admin.color.pick": "Choisir une couleur",
+  "admin.color.reset": "Rétablir par défaut",
+  "admin.color.hint":
+    "Hexadécimal (#0f766e) ou toute couleur CSS. Laissez vide pour utiliser le thème par défaut.",
+  "admin.settings.hint":
+    "Titre et description du site (utilisés aussi pour le SEO et l'onglet du navigateur), couleurs de la marque et favicon.",
+});
+
+Object.assign(ar, {
+  "hero.card.badge": "MDA · 2026",
+  "hero.card.value1": "5+",
+  "hero.card.value2": "BCM",
+  "hero.card.value3": "5",
+  "hero.scroll": "مرّر للأسفل",
+  "about.pillar1": "البنوك · المالية · التأمين",
+  "about.pillar2": "تطوير البرمجيات والويب",
+  "about.pillar3": "ISCAE · البنوك والتأمين",
+  "skills.proficiency": "مستوى الإتقان",
+  "contact.direct": "قنوات التواصل المباشر",
+  "footer.backToTop": "العودة للأعلى",
+  "footer.nav": "التنقل",
+  "footer.connect": "تابعني",
+  "admin.unread": "رسائل غير مقروءة",
+  "admin.quick": "إجراءات سريعة",
+  "admin.recentMessages": "آخر الرسائل",
+  "admin.viewAll": "عرض الكل",
+  "admin.color.pick": "اختر لوناً",
+  "admin.color.reset": "إعادة للافتراضي",
+  "admin.color.hint": "صيغة Hex مثل (#0f766e) أو أي لون CSS. اتركه فارغاً لاستخدام ألوان الموقع الافتراضية.",
+  "admin.settings.hint":
+    "عنوان الموقع ووصفه (يُستخدمان أيضاً لمحركات البحث ولتبويب المتصفح)، وألوان الهوية، وأيقونة الموقع.",
+});
+
 const dicts: Record<Lang, Dict> = { en, fr, ar };
 
 /** Default (built-in) dictionaries — used by the dashboard "Site Texts" editor. */

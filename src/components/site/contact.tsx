@@ -58,7 +58,8 @@ export function Contact() {
 
         <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
           <Reveal className="space-y-4">
-            <p className="text-lg text-muted-foreground">{t("contact.intro")}</p>
+            <p className="text-lg leading-relaxed text-muted-foreground">{t("contact.intro")}</p>
+            <p className="pt-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">{t("contact.direct")}</p>
             <ul className="space-y-2">
               {channels.map(({ href, label, Icon }) => (
                 <li key={label}>
@@ -66,9 +67,9 @@ export function Contact() {
                     href={href!}
                     target={href!.startsWith("mailto:") ? undefined : "_blank"}
                     rel="noreferrer noopener"
-                    className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft"
+                    className="gradient-border flex items-center gap-3 rounded-2xl border border-border bg-card p-4 text-sm font-medium transition-all hover:-translate-y-0.5 hover:shadow-soft"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="break-all">{label}</span>
@@ -81,7 +82,7 @@ export function Contact() {
           <Reveal delay={100}>
             <form
               onSubmit={handleSubmit}
-              className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-soft"
+              className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-lift sm:p-8"
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
@@ -101,7 +102,7 @@ export function Contact() {
                 <Label htmlFor="message">{t("contact.message")}</Label>
                 <Textarea id="message" name="message" required rows={5} maxLength={2000} />
               </div>
-              <Button type="submit" size="lg" className="min-h-11 w-full" disabled={loading}>
+              <Button type="submit" size="lg" className="min-h-12 w-full rounded-full shadow-glow" disabled={loading}>
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (

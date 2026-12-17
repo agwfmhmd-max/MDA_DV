@@ -38,18 +38,19 @@ export function Journey() {
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <SectionHeading kicker={t("journey.kicker")} title={t("journey.title")} />
 
-        <ol className="relative ms-2 border-s border-border ps-8">
+        <ol className="relative ms-2 border-s-2 border-border ps-9">
           {items.map((item, i) => (
-            <Reveal as="li" key={item.id} delay={i * 60} className="relative pb-8 last:pb-0">
+            <Reveal as="li" key={item.id} delay={i * 60} className="group relative pb-9 last:pb-0">
               <span
-                className="absolute -start-[2.15rem] top-1.5 h-3 w-3 rounded-full border-2 border-background bg-primary"
+                className="absolute -start-[2.72rem] top-1.5 h-4 w-4 rounded-full border-[3px] border-background shadow-glow transition-transform duration-300 group-hover:scale-125"
+                style={{ background: "var(--gradient-accent)" }}
                 aria-hidden="true"
               />
               {item.year ? (
-                <p className="font-mono text-xs font-semibold text-primary">{item.year}</p>
+                <p className="font-mono text-xs font-semibold tracking-wider text-primary">{item.year}</p>
               ) : null}
-              <h3 className="mt-1 text-base font-semibold">{item.title}</h3>
-              <p className="mt-0.5 text-sm text-muted-foreground">{item.subtitle}</p>
+              <h3 className="mt-1 text-base font-bold sm:text-lg">{item.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.subtitle}</p>
             </Reveal>
           ))}
         </ol>

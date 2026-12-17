@@ -11,20 +11,27 @@ bun run dev      # http://localhost:8080
 bun run build    # production build
 ```
 
-## 2. Supabase setup (one time)
+## 2. Supabase setup
 
-1. Open your project → **SQL Editor** → paste and run `supabase/schema.sql`.
-2. Then paste and run `supabase/seed.sql` (initial content).
-3. **Authentication → Users → Add user** → create your admin account (email + password, confirm it).
-4. Back in the SQL Editor, grant yourself the admin role:
+The database is already provisioned on project `pphosecqywimedajavjw`
+(`https://pphosecqywimedajavjw.supabase.co`) and the app points to it by default.
+
+**Only step left — create the admin account:**
+
+1. Supabase → **Authentication → Users → Add user** → email + password (tick *Auto confirm*).
+2. SQL Editor → run (replace the email):
 
 ```sql
 insert into public.user_roles (user_id, role)
 select id, 'admin' from auth.users where email = 'YOUR@EMAIL.COM'
-on conflict do nothing;
+on conflict (user_id, role) do nothing;
 ```
 
-Public visitors get `SELECT` only; write access requires an authenticated user with the `admin` role.
+Setting up a *new* Supabase project instead? Run `supabase/schema.sql`, then `supabase/seed.sql`
+(generated from `src/data/fallback.ts` with `npm run seed:sql`), then the statement above.
+
+Public visitors get `SELECT` only; every write requires a signed-in user with the `admin` role
+(enforced by Row Level Security — the check lives in the non-exposed `private` schema).
 Only the publishable key is used in the browser — no service-role key anywhere.
 
 ## 3. Hidden developer access
@@ -33,7 +40,7 @@ Only the publishable key is used in the browser — no service-role key anywhere
 - Keyboard shortcut: **Ctrl + Shift + A**.
 - After signing in you land on `/admin` (blocked and `noindex` for everyone else).
 
-Dashboard sections: Dashboard, Profile, Education, Experience, Skills, Projects, Social Links, Messages, Settings, Logout.
+Dashboard sections: Dashboard, Profile, Education, Experience, Skills, Projects, Social Links, Statistics, Media Library, Site Texts, Messages, Settings, Logout.
 Everything you save is written to Supabase and appears immediately on the public site.
 
 ## 4. Deploy to Vercel
@@ -55,7 +62,9 @@ Everything you save is written to Supabase and appears immediately on the public
 | Education / Experience / Skills / Social links | Dashboard → matching section |
 | Contact messages | Dashboard → **Messages** |
 | Fallback content used before the database is seeded | `src/data/fallback.ts` |
-| Statistics numbers (5+ projects, …) | `STATS` in `src/data/fallback.ts` |
+| Statistics numbers (5+ projects, …) | Dashboard → **Statistics** |
+| Site title / description / SEO, brand colours, favicon | Dashboard → **Site Settings** (applied live to the site) |
+| Hero card values, About pillars, every button/label | Dashboard → **Site Texts** (EN / FR / AR) |
 | Translations EN / FR / AR | `src/lib/i18n.tsx` |
 | Colours, fonts, shadows, radius (design system) | `src/styles.css` |
 | SEO title / description / JSON-LD | `src/routes/index.tsx` and `src/routes/__root.tsx` |
@@ -72,5 +81,6 @@ src/
     admin/      crud-manager profile-editor messages-manager image-field
   lib/          supabase.ts portfolio.ts i18n.tsx theme.tsx
   data/         types.ts fallback.ts
-supabase/       schema.sql · seed.sql
+supabase/       schema.sql · seed.sql (generated)
+scripts/        generate-seed.mjs
 ```

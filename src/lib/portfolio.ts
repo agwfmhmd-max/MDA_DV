@@ -5,11 +5,24 @@ import {
   fallbackExperience,
   fallbackProfile,
   fallbackProjects,
+  fallbackSiteSettings,
   fallbackSkills,
   fallbackSocialLinks,
   fallbackStats,
 } from "@/data/fallback";
-import type { Education, Experience, Profile, Project, Skill, SocialLink, Stat } from "@/data/types";
+import type {
+  Education,
+  Experience,
+  Profile,
+  Project,
+  SiteSettings,
+  Skill,
+  SocialLink,
+  Stat,
+} from "@/data/types";
+
+/** Site settings row; `id` is absent while the built-in defaults are used. */
+export type SiteSettingsData = Omit<SiteSettings, "id"> & { id?: string };
 
 async function selectAll<T>(table: string, order: string): Promise<T[] | null> {
   const { data, error } = await supabase.from(table).select("*").order(order, { ascending: true });
@@ -83,5 +96,16 @@ export function useStats() {
     queryKey: ["stats"],
     queryFn: async () => (await selectAll<Stat>("stats", "sort_order")) ?? fallbackStats,
     initialData: fallbackStats,
+  });
+}
+
+export function useSiteSettings() {
+  return useQuery({
+    queryKey: ["site_settings"],
+    queryFn: async (): Promise<SiteSettingsData> => {
+      const { data } = await supabase.from("site_settings").select("*").limit(1).maybeSingle();
+      return (data as SiteSettingsData | null) ?? fallbackSiteSettings;
+    },
+    initialData: fallbackSiteSettings as SiteSettingsData,
   });
 }

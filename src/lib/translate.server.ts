@@ -13,14 +13,25 @@ const LANG_NAME: Record<TransLang, string> = {
 
 /** Verifies the caller is a signed-in dashboard user before spending AI credits. */
 export async function assertAuthenticated(accessToken: string) {
-  const url = process.env["SUPABASE_URL"] ?? "https://nnbxziumubraxyeqkadn.supabase.co";
+  const url = process.env["SUPABASE_URL"] ??
+    process.env["VITE_SUPABASE_URL"] ??
+    "https://pphosecqywimedajavjw.supabase.co";
   const key =
-    process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "sb_publishable_NJa7gfPEeWIgxZTiAfmdxA_wEKxo846";
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
+    "sb_publishable_z1NCTSiQQ9tAzuFUfZXaxA_HoYZrqMn";
 
   const res = await fetch(`${url}/auth/v1/user`, {
     headers: { apikey: key, Authorization: `Bearer ${accessToken}` },
   });
   if (!res.ok) throw new Error("Unauthorized");
+
+  // Only the admin may use the (paid) translation service — not any signed-in user.
+  const roleRes = await fetch(`${url}/rest/v1/user_roles?select=role&role=eq.admin&limit=1`, {
+    headers: { apikey: key, Authorization: `Bearer ${accessToken}` },
+  });
+  const roles = roleRes.ok ? ((await roleRes.json()) as { role: string }[]) : [];
+  if (roles.length === 0) throw new Error("Unauthorized");
 }
 
 export async function translateBatch(

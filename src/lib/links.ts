@@ -5,7 +5,7 @@ import type { Lang } from "@/lib/i18n";
  * Accepts phone numbers, bare domains, usernames or full URLs.
  */
 
-const PLACEHOLDER_RE = /^\[.*\]$/;
+const PLACEHOLDER_RE = /\[YOUR [^\]]*\]|^\[.*\]$/i;
 
 function clean(value: string | null | undefined): string | null {
   if (!value) return null;

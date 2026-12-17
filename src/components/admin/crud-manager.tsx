@@ -31,8 +31,9 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { CONTENT_LANGS, LANG_LABEL, langColumn, localizedValue } from "@/lib/localized";
 import { useAutoTranslate } from "@/lib/use-auto-translate";
 import { ImageField } from "./image-field";
+import { isValidColor, toHex } from "@/lib/color";
 
-export type FieldType = "text" | "textarea" | "number" | "bool" | "tags" | "image" | "date";
+export type FieldType = "text" | "textarea" | "number" | "bool" | "tags" | "image" | "date" | "color";
 
 export type FieldSpec = {
   name: string;
@@ -72,6 +73,7 @@ export function CrudManager({
   primaryField,
   secondaryField,
   orderBy = "sort_order",
+  hint,
 }: {
   table: string;
   title: string;
@@ -79,6 +81,8 @@ export function CrudManager({
   primaryField: string;
   secondaryField?: string;
   orderBy?: string;
+  /** Optional helper text shown under the page title. */
+  hint?: string;
 }) {
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
@@ -300,6 +304,40 @@ export function CrudManager({
     if (f.type === "image") {
       return <ImageField id={id} value={String(value ?? "")} onChange={(val) => set(val)} />;
     }
+    if (f.type === "color") {
+      const text = String(value ?? "");
+      const hex = toHex(text);
+      const valid = text === "" || isValidColor(text);
+      return (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              aria-label={t("admin.color.pick")}
+              value={hex ?? "#0f766e"}
+              onChange={(e) => set(e.target.value)}
+              className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-input bg-transparent p-1"
+            />
+            <Input
+              id={id}
+              dir="ltr"
+              value={text}
+              placeholder={f.placeholder ?? "#0f766e"}
+              aria-invalid={!valid}
+              onChange={(e) => set(e.target.value)}
+            />
+            {text ? (
+              <Button type="button" variant="ghost" size="sm" onClick={() => set("")}>
+                {t("admin.color.reset")}
+              </Button>
+            ) : null}
+          </div>
+          {!valid ? (
+            <p className="text-xs text-destructive">{t("admin.color.hint")}</p>
+          ) : null}
+        </div>
+      );
+    }
     return (
       <Input
         id={id}
@@ -316,7 +354,10 @@ export function CrudManager({
   return (
     <section>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="min-w-0 break-words text-xl font-semibold sm:text-2xl">{title}</h1>
+        <div className="min-w-0">
+          <h1 className="break-words text-xl font-bold sm:text-2xl">{title}</h1>
+          {hint ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{hint}</p> : null}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {i18nFields.length > 0 ? (
             <Button
@@ -358,15 +399,25 @@ export function CrudManager({
           {data.map((row) => (
             <li
               key={row.id}
-              className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+              className="grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition-shadow hover:shadow-lift sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
             >
-              <div className="min-w-0">
-                <p className="break-words font-medium">{localizedValue(row, primaryField, lang)}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                {typeof row["image_url"] === "string" && row["image_url"] ? (
+                  <img
+                    src={row["image_url"] as string}
+                    alt=""
+                    loading="lazy"
+                    className="h-12 w-16 shrink-0 rounded-lg border border-border object-cover"
+                  />
+                ) : null}
+                <div className="min-w-0">
+                <p className="break-words font-semibold">{localizedValue(row, primaryField, lang)}</p>
                 {secondaryField ? (
                   <p className="break-words text-sm text-muted-foreground">
                     {localizedValue(row, secondaryField, lang)}
                   </p>
                 ) : null}
+                </div>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => startEdit(row)}>
