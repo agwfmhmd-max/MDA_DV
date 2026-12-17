@@ -207,3 +207,44 @@ create policy "media admin update" on storage.objects for update to authenticate
   with check (bucket_id = 'media' and private.has_role((select auth.uid()), 'admin'));
 create policy "media admin delete" on storage.objects for delete to authenticated
   using (bucket_id = 'media' and private.has_role((select auth.uid()), 'admin'));
+
+
+-- =====================================================================
+-- Visitor analytics (anonymous, no IP / no cookies). Visitors may only INSERT;
+-- only the admin can read or delete.
+-- =====================================================================
+create table if not exists public.analytics_events (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  type text not null check (type in ('view','section','click')),
+  visitor_id text not null check (char_length(visitor_id) between 8 and 64),
+  session_id text not null check (char_length(session_id) between 8 and 64),
+  path text check (path is null or char_length(path) <= 200),
+  target text check (target is null or char_length(target) <= 300),
+  referrer_host text check (referrer_host is null or char_length(referrer_host) <= 200),
+  referrer text check (referrer is null or char_length(referrer) <= 500),
+  device text check (device is null or device in ('mobile','tablet','desktop')),
+  browser text check (browser is null or char_length(browser) <= 40),
+  os text check (os is null or char_length(os) <= 40),
+  lang text check (lang is null or lang in ('en','fr','ar')),
+  tz text check (tz is null or char_length(tz) <= 64),
+  screen_w int check (screen_w is null or screen_w between 0 and 20000),
+  is_new boolean not null default false
+);
+create index if not exists analytics_events_created_idx on public.analytics_events (created_at desc);
+create index if not exists analytics_events_type_created_idx on public.analytics_events (type, created_at desc);
+create index if not exists analytics_events_visitor_idx on public.analytics_events (visitor_id);
+
+alter table public.analytics_events enable row level security;
+grant insert on public.analytics_events to anon, authenticated;
+grant select, delete on public.analytics_events to authenticated;
+grant all on public.analytics_events to service_role;
+drop policy if exists "anyone can record an event" on public.analytics_events;
+create policy "anyone can record an event" on public.analytics_events for insert to anon, authenticated
+  with check (type in ('view','section','click') and char_length(visitor_id) >= 8);
+drop policy if exists "admin reads analytics" on public.analytics_events;
+create policy "admin reads analytics" on public.analytics_events for select to authenticated
+  using (private.has_role((select auth.uid()), 'admin'));
+drop policy if exists "admin deletes analytics" on public.analytics_events;
+create policy "admin deletes analytics" on public.analytics_events for delete to authenticated
+  using (private.has_role((select auth.uid()), 'admin'));

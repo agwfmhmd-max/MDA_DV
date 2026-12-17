@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { errorMessage } from "@/lib/errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Languages, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -85,7 +86,7 @@ export function TranslationsManager() {
       void queryClient.invalidateQueries({ queryKey: ["admin", "ui_translations"] });
       window.dispatchEvent(new Event(TRANSLATIONS_UPDATED_EVENT));
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const { translate, pending: translating } = useAutoTranslate();

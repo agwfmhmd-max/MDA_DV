@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { errorMessage } from "@/lib/errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Languages, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -82,7 +83,7 @@ export function ProfileEditor() {
       toast.success(t("admin.saved"));
       void queryClient.invalidateQueries();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const { translate, pending: translating } = useAutoTranslate();

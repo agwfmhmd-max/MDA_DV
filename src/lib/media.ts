@@ -40,11 +40,46 @@ function safeName(name: string) {
   return cleaned || "image";
 }
 
+
+const MAX_DIMENSION = 2400;
+const COMPRESS_ABOVE = 1.2 * 1024 * 1024; // bytes
+
+/**
+ * Phone photos are often 5–12 MB. Re-encode big raster images (max 2400px, WebP/JPEG) before
+ * uploading: faster uploads, faster site, and never above the bucket's 10 MB limit.
+ * SVG / GIF / ICO and small files are uploaded untouched.
+ */
+async function optimizeImage(file: File): Promise<File> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size <= COMPRESS_ABOVE) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    const toBlob = (type: string, q: number) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, q));
+    const blob = (await toBlob("image/webp", 0.86)) ?? (await toBlob("image/jpeg", 0.86));
+    if (!blob || blob.size >= file.size) return file;
+    const ext = blob.type === "image/webp" ? "webp" : "jpg";
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + "." + ext, { type: blob.type });
+  } catch {
+    return file;
+  }
+}
+
 /** Upload a file to Supabase Storage and register it in `media_assets`. */
 export function useUploadMedia() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (file: File): Promise<MediaAsset> => {
+    mutationFn: async (original: File): Promise<MediaAsset> => {
+      const file = await optimizeImage(original);
       const path = `${new Date().getFullYear()}/${Date.now()}-${safeName(file.name)}`;
       const { error: uploadError } = await supabase.storage
         .from(MEDIA_BUCKET)

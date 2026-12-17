@@ -136,7 +136,7 @@ function HeroVisual({ profileImage, name }: { profileImage: string | null; name:
       <div className="absolute -inset-10 rounded-[3rem] bg-mint/15 blur-3xl" aria-hidden="true" />
 
       {/* portrait / monogram */}
-      <div className="relative mx-auto mb-[-3.5rem] h-48 w-48 sm:h-56 sm:w-56">
+      <div className="relative z-10 mx-auto mb-[-3.5rem] h-48 w-48 sm:h-56 sm:w-56">
         <span
           className="absolute -inset-1.5 rounded-[2.4rem] opacity-80 blur-[2px]"
           style={{ background: "var(--gradient-accent)" }}

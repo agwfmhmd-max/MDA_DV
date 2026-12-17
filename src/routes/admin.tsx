@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { errorMessage } from "@/lib/errors";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
@@ -21,6 +22,11 @@ import {
   Wrench,
   BarChart3,
   DownloadCloud,
+  Activity,
+  ShieldAlert,
+  Copy,
+  RefreshCw,
+  MoreHorizontal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,6 +38,7 @@ import { ProfileEditor } from "@/components/admin/profile-editor";
 import { MessagesManager } from "@/components/admin/messages-manager";
 import { MediaManager } from "@/components/admin/media-picker";
 import { TranslationsManager } from "@/components/admin/translations-manager";
+import { AnalyticsManager } from "@/components/admin/analytics-manager";
 import { DeveloperLogin } from "@/components/site/developer-login";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { importDefaultContent } from "@/lib/seed-content";
@@ -53,6 +60,7 @@ export const Route = createFileRoute("/admin")({
 
 type SectionId =
   | "dashboard"
+  | "analytics"
   | "profile"
   | "education"
   | "experience"
@@ -65,20 +73,41 @@ type SectionId =
   | "texts"
   | "settings";
 
-const NAV: { id: SectionId; labelKey: string; Icon: typeof User }[] = [
-  { id: "dashboard", labelKey: "admin.dashboard", Icon: LayoutDashboard },
-  { id: "profile", labelKey: "admin.profile", Icon: User },
-  { id: "education", labelKey: "admin.education", Icon: GraduationCap },
-  { id: "experience", labelKey: "admin.experience", Icon: Briefcase },
-  { id: "skills", labelKey: "admin.skills", Icon: Wrench },
-  { id: "projects", labelKey: "admin.projects", Icon: FolderKanban },
-  { id: "social", labelKey: "admin.social", Icon: Link2 },
-  { id: "stats", labelKey: "admin.stats", Icon: BarChart3 },
-  { id: "media", labelKey: "admin.media", Icon: Images },
-  { id: "texts", labelKey: "admin.texts", Icon: Type },
-  { id: "messages", labelKey: "admin.messages", Icon: Mail },
-  { id: "settings", labelKey: "admin.settings", Icon: Settings },
+type NavItem = { id: SectionId; labelKey: string; Icon: typeof User };
+const NAV_GROUPS: { titleKey: string | null; items: NavItem[] }[] = [
+  {
+    titleKey: null,
+    items: [
+      { id: "dashboard", labelKey: "admin.dashboard", Icon: LayoutDashboard },
+      { id: "analytics", labelKey: "admin.analytics", Icon: Activity },
+    ],
+  },
+  {
+    titleKey: "admin.group.content",
+    items: [
+      { id: "profile", labelKey: "admin.profile", Icon: User },
+      { id: "education", labelKey: "admin.education", Icon: GraduationCap },
+      { id: "experience", labelKey: "admin.experience", Icon: Briefcase },
+      { id: "skills", labelKey: "admin.skills", Icon: Wrench },
+      { id: "projects", labelKey: "admin.projects", Icon: FolderKanban },
+      { id: "social", labelKey: "admin.social", Icon: Link2 },
+      { id: "stats", labelKey: "admin.stats", Icon: BarChart3 },
+    ],
+  },
+  {
+    titleKey: "admin.group.site",
+    items: [
+      { id: "media", labelKey: "admin.media", Icon: Images },
+      { id: "texts", labelKey: "admin.texts", Icon: Type },
+      { id: "messages", labelKey: "admin.messages", Icon: Mail },
+      { id: "settings", labelKey: "admin.settings", Icon: Settings },
+    ],
+  },
 ];
+const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
+/** Primary destinations shown in the mobile bottom bar. */
+const BOTTOM_NAV: SectionId[] = ["dashboard", "analytics", "projects", "messages"];
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -100,11 +129,35 @@ function AdminPage() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  if (!checked) {
+  // Does the signed-in account actually hold the admin role? (the database enforces it on every write)
+  const userId = session?.user.id;
+  const roleQuery = useQuery({
+    queryKey: ["admin", "is-admin", userId],
+    enabled: !!userId,
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId as string)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+  });
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/" });
+  }
+
+  if (!checked || (session && roleQuery.isLoading)) {
     return (
       <div className="mx-auto max-w-3xl space-y-3 p-8">
         <Skeleton className="h-10 w-56" />
         <Skeleton className="h-32 w-full" />
+        <p className="text-xs text-muted-foreground">{t("admin.noAdmin.checking")}</p>
       </div>
     );
   }
@@ -113,10 +166,19 @@ function AdminPage() {
     return <LockedScreen />;
   }
 
-  async function signOut() {
-    await supabase.auth.signOut();
-    navigate({ to: "/" });
+  // A failed check (e.g. offline) must not lock the owner out — only a definite "no" does.
+  if (roleQuery.data === false) {
+    return (
+      <NotAdminScreen
+        email={session.user.email ?? ""}
+        checking={roleQuery.isFetching}
+        onRecheck={() => void roleQuery.refetch()}
+        onSignOut={signOut}
+      />
+    );
   }
+
+  const current = NAV.find((n) => n.id === section);
 
   return (
     <div className="admin-canvas flex min-h-screen bg-surface">
@@ -125,66 +187,76 @@ function AdminPage() {
           type="button"
           aria-label={t("admin.cancel")}
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
         />
       ) : null}
 
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-40 w-[82vw] max-w-72 shrink-0 overflow-y-auto border-e border-sidebar-border bg-sidebar p-4 text-sidebar-foreground transition-transform duration-200 lg:static lg:w-64 lg:translate-x-0",
-          sidebarOpen
-            ? "translate-x-0"
-            : "-translate-x-full rtl:translate-x-full lg:translate-x-0 rtl:lg:translate-x-0",
+          "fixed inset-y-0 start-0 z-40 flex w-[84vw] max-w-72 shrink-0 flex-col overflow-y-auto border-e border-sidebar-border bg-sidebar p-4 text-sidebar-foreground transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:translate-x-0",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full lg:translate-x-0 rtl:lg:translate-x-0",
         )}
       >
-        <div className="mb-6 flex items-center gap-2 px-2">
+        <div className="mb-6 flex items-center gap-3 px-2">
           <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-extrabold text-mint-foreground shadow-glow"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold text-mint-foreground shadow-glow"
             style={{ background: "var(--gradient-accent)" }}
           >
             MDA
           </span>
-          <span className="truncate font-display text-sm font-semibold">{t("admin.title")}</span>
+          <div className="min-w-0">
+            <p className="truncate font-display text-sm font-bold">{t("admin.title")}</p>
+            <p className="truncate text-[0.7rem] text-sidebar-foreground/60">{session.user.email}</p>
+          </div>
         </div>
-        <nav aria-label="Dashboard">
-          <ul className="space-y-1">
-            {NAV.map(({ id, labelKey, Icon }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSection(id);
-                    setSidebarOpen(false);
-                  }}
-                  aria-current={section === id ? "page" : undefined}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-all",
-                    section === id
-                      ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-glow"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60",
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{t(labelKey)}</span>
-                </button>
-              </li>
-            ))}
-            <li className="pt-2">
-              <button
-                type="button"
-                onClick={signOut}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm text-sidebar-foreground/70 transition-colors hover:bg-destructive/20 hover:text-sidebar-foreground"
-              >
-                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{t("admin.logout")}</span>
-              </button>
-            </li>
-          </ul>
+
+        <nav aria-label="Dashboard" className="flex-1 space-y-5">
+          {NAV_GROUPS.map((group, gi) => (
+            <div key={gi}>
+              {group.titleKey ? (
+                <p className="mb-1.5 px-3 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-sidebar-foreground/45">
+                  {t(group.titleKey)}
+                </p>
+              ) : null}
+              <ul className="space-y-0.5">
+                {group.items.map(({ id, labelKey, Icon }) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSection(id);
+                        setSidebarOpen(false);
+                      }}
+                      aria-current={section === id ? "page" : undefined}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-all",
+                        section === id
+                          ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-glow"
+                          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{t(labelKey)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
+
+        <button
+          type="button"
+          onClick={signOut}
+          className="mt-6 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm text-sidebar-foreground/70 transition-colors hover:bg-destructive/20 hover:text-sidebar-foreground"
+        >
+          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{t("admin.logout")}</span>
+        </button>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="glass sticky top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 border-b border-border px-3 py-2 sm:px-4 lg:flex lg:h-14 lg:justify-between lg:py-0">
+        <header className="glass sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-border px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
@@ -196,23 +268,22 @@ function AdminPage() {
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <p className="truncate text-xs text-muted-foreground sm:text-sm">
-              {session.user.email}
-            </p>
+            {current ? (
+              <h2 className="flex min-w-0 items-center gap-2 truncate font-display text-base font-bold">
+                <current.Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span className="truncate">{t(current.labelKey)}</span>
+              </h2>
+            ) : null}
           </div>
-          <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 lg:col-span-1">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button variant="ghost" size="icon" aria-label="Toggle theme" onClick={toggle}>
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             <div
-              className="flex shrink-0 items-center gap-1 rounded-lg border border-border p-0.5"
+              className="flex shrink-0 items-center gap-0.5 rounded-full border border-border bg-secondary/70 p-0.5"
               role="group"
               aria-label={t("admin.language")}
             >
-              <Languages
-                className="mx-1 hidden h-4 w-4 text-muted-foreground sm:block"
-                aria-hidden="true"
-              />
               {CONTENT_LANGS.map((l: Lang) => (
                 <button
                   key={l}
@@ -220,25 +291,113 @@ function AdminPage() {
                   onClick={() => setLang(l)}
                   aria-pressed={lang === l}
                   className={cn(
-                    "rounded-md px-2 py-1 text-xs font-medium uppercase transition-colors",
-                    lang === l
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground",
+                    "rounded-full px-2.5 py-1 text-xs font-bold uppercase transition-colors",
+                    lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {l}
                 </button>
               ))}
             </div>
-            <Button variant="outline" size="sm" onClick={() => navigate({ to: "/" })}>
+            <Button variant="outline" size="sm" className="hidden rounded-full sm:inline-flex" onClick={() => navigate({ to: "/" })}>
               {t("admin.viewSite")}
             </Button>
           </div>
         </header>
 
-        <main className="p-3 sm:p-6 lg:p-8">
+        <main className="p-3 pb-28 sm:p-6 sm:pb-28 lg:p-8 lg:pb-10">
           <AdminSection section={section} onNavigate={setSection} />
         </main>
+      </div>
+
+      {/* mobile bottom bar */}
+      <nav
+        aria-label="Quick navigation"
+        className="glass fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-3xl p-1.5 shadow-lift lg:hidden"
+      >
+        {BOTTOM_NAV.map((id) => {
+          const item = NAV.find((n) => n.id === id);
+          if (!item) return null;
+          const active = section === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSection(id)}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-w-0 flex-col items-center gap-0.5 rounded-2xl px-1 py-2 text-[0.65rem] font-semibold transition-all",
+                active ? "bg-primary text-primary-foreground shadow-glow" : "text-muted-foreground",
+              )}
+            >
+              <item.Icon className="h-5 w-5" aria-hidden="true" />
+              <span className="max-w-full truncate">{t(item.labelKey)}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="flex min-w-0 flex-col items-center gap-0.5 rounded-2xl px-1 py-2 text-[0.65rem] font-semibold text-muted-foreground"
+        >
+          <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+          <span className="max-w-full truncate">{t("nav.menu")}</span>
+        </button>
+      </nav>
+    </div>
+  );
+}
+
+function NotAdminScreen({
+  email,
+  checking,
+  onRecheck,
+  onSignOut,
+}: {
+  email: string;
+  checking: boolean;
+  onRecheck: () => void;
+  onSignOut: () => void;
+}) {
+  const { t } = useI18n();
+  const sql = `insert into public.user_roles (user_id, role)\nselect id, 'admin' from auth.users where email = '${email.replace(/'/g, "''")}'\non conflict (user_id, role) do nothing;`;
+
+  return (
+    <div className="admin-canvas flex min-h-screen items-center justify-center bg-surface px-4 py-10">
+      <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-lift sm:p-8">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15 text-destructive">
+          <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <h1 className="mt-4 text-xl font-extrabold sm:text-2xl">{t("admin.noAdmin.title")}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {t("admin.noAdmin.body").replace("{email}", email)}
+        </p>
+        <pre
+          dir="ltr"
+          className="mt-4 overflow-x-auto rounded-2xl border border-border bg-secondary p-4 text-start font-mono text-xs leading-relaxed"
+        >
+          {sql}
+        </pre>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            className="rounded-full"
+            onClick={() => {
+              void navigator.clipboard?.writeText(sql).then(() => toast.success(t("admin.noAdmin.copied")));
+            }}
+          >
+            <Copy className="h-4 w-4" aria-hidden="true" />
+            {t("admin.noAdmin.copy")}
+          </Button>
+          <Button className="rounded-full" onClick={onRecheck} disabled={checking}>
+            <RefreshCw className={cn("h-4 w-4", checking && "animate-spin")} aria-hidden="true" />
+            {t("admin.noAdmin.recheck")}
+          </Button>
+          <Button variant="ghost" className="rounded-full" onClick={onSignOut}>
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            {t("admin.logout")}
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -270,6 +429,8 @@ function AdminSection({
 }) {
   const { t } = useI18n();
   switch (section) {
+    case "analytics":
+      return <AnalyticsManager />;
     case "profile":
       return <ProfileEditor />;
     case "education":
@@ -498,6 +659,7 @@ function Overview({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
   ];
 
   const quick: { id: SectionId; label: string; Icon: typeof User }[] = [
+    { id: "analytics", label: t("admin.analytics"), Icon: Activity },
     { id: "profile", label: t("admin.profile"), Icon: User },
     { id: "projects", label: t("admin.projects"), Icon: FolderKanban },
     { id: "media", label: t("admin.media"), Icon: Images },
@@ -510,14 +672,14 @@ function Overview({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
       <h1 className="break-words text-2xl font-extrabold sm:text-3xl">{t("admin.welcome")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t("admin.welcomeSub")}</p>
 
-      <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {cards.map(({ label, q, Icon, to, accent }) => (
           <button
             key={label}
             type="button"
             onClick={() => onNavigate(to)}
             className={cn(
-              "rounded-2xl border border-border bg-card p-5 text-start shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift",
+              "rounded-2xl border border-border bg-card p-4 text-start shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift sm:p-5",
               accent && !q.isLoading && !q.isError && (q.data ?? 0) > 0 ? "border-primary/50" : "",
             )}
           >
@@ -621,7 +783,7 @@ function ImportDefaults() {
       );
       void queryClient.invalidateQueries();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   return (

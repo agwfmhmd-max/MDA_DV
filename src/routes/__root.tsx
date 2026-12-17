@@ -17,6 +17,7 @@ import { LiveTranslateProvider } from "../lib/live-translate";
 
 import { Toaster } from "../components/ui/sonner";
 import { SiteSettingsApplier } from "../components/site/site-settings-applier";
+import { AnalyticsTracker } from "../components/site/analytics-tracker";
 
 function NotFoundComponent() {
   return (
@@ -136,8 +137,9 @@ function RootComponent() {
           <LiveTranslateProvider>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <SiteSettingsApplier />
+            <AnalyticsTracker />
             <Outlet />
-            <Toaster richColors position="top-center" />
+            <Toaster position="top-center" />
           </LiveTranslateProvider>
         </I18nProvider>
       </ThemeProvider>

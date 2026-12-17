@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { errorMessage } from "@/lib/errors";
 import { Check, ImagePlus, Loader2, Trash2, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -148,7 +149,7 @@ function UploadButton({ onUploaded }: { onUploaded?: ((asset: MediaAsset) => voi
               toast.success(t("admin.saved"));
               onUploaded?.(asset);
             },
-            onError: (err: Error) => toast.error(err.message),
+            onError: (err: unknown) => toast.error(errorMessage(err)),
           });
         }}
       />
@@ -258,7 +259,7 @@ export function MediaManager() {
                     toast.success(t("admin.media.deleted"));
                     setToDelete(null);
                   },
-                  onError: (e: Error) => toast.error(e.message),
+                  onError: (e: unknown) => toast.error(errorMessage(e)),
                 });
               }}
             >

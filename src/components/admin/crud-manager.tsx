@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { errorMessage } from "@/lib/errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Languages, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -128,7 +129,7 @@ export function CrudManager({
       setEditing(null);
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   const remove = useMutation({
@@ -141,7 +142,7 @@ export function CrudManager({
       setToDelete(null);
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(errorMessage(e)),
   });
 
   function startCreate() {
@@ -249,7 +250,7 @@ export function CrudManager({
       toast.success(t("admin.translate.done"));
       invalidate();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(errorMessage(e));
     } finally {
       setBulkPending(false);
     }

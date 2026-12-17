@@ -27,7 +27,7 @@ select id, 'admin' from auth.users where email = 'YOUR@EMAIL.COM'
 on conflict (user_id, role) do nothing;
 ```
 
-Setting up a *new* Supabase project instead? Run `supabase/schema.sql`, then `supabase/seed.sql`
+Setting up a *new* Supabase project instead? Run `supabase/schema.sql`, `supabase/analytics.sql`, then `supabase/seed.sql`
 (generated from `src/data/fallback.ts` with `npm run seed:sql`), then the statement above.
 
 Public visitors get `SELECT` only; every write requires a signed-in user with the `admin` role
@@ -84,3 +84,17 @@ src/
 supabase/       schema.sql · seed.sql (generated)
 scripts/        generate-seed.mjs
 ```
+
+
+## Visitor analytics
+
+Dashboard → **Analytics**: unique visitors, page views, sessions, new vs returning, traffic over time,
+devices, browsers, OS, site language, traffic sources, visitor regions (time zone), busiest hours/days,
+sections viewed, outbound link clicks and latest visits — with date-range, device, language and source
+filters, CSV export and a "delete all data" button.
+
+Privacy-friendly by design: no cookies, no IP address, no fingerprinting — only a random anonymous id kept in
+the visitor's browser. "Do Not Track", bots and your own signed-in visits are not counted. Visitors can only
+*insert* events; only the admin can read them (Row Level Security).
+
+If the dashboard says "This account is not an administrator", run the SQL it displays once in Supabase.
