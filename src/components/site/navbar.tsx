@@ -114,7 +114,7 @@ export function Navbar() {
             >
               {initialsOf(fullName)}
             </span>
-            <span className="hidden truncate font-display text-sm font-bold md:inline">
+            <span className="hidden truncate font-display text-sm font-bold 2xl:inline">
               {firstWords}
               {lastWord ? (
                 <>
@@ -131,7 +131,7 @@ export function Navbar() {
                   href={`#${s}`}
                   aria-current={active === s ? "true" : undefined}
                   className={cn(
-                    "block rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-300",
+                    "block whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-all duration-300 xl:px-3.5",
                     active === s
                       ? "bg-primary text-primary-foreground shadow-glow"
                       : "text-muted-foreground hover:bg-secondary hover:text-foreground",

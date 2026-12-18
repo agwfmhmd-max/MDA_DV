@@ -576,6 +576,9 @@ function AdminSection({
           fields={[
             { name: "site_title", label: "Site Title", required: true , i18n: true },
             { name: "site_description", label: "Site Description", type: "textarea" , i18n: true },
+            { name: "keywords", label: "SEO Keywords (comma separated)", type: "textarea", i18n: true, placeholder: "Mohamed Dah Agove, ISCAE, software developer, Mauritania" },
+            { name: "site_url", label: "Official Site URL (canonical domain)", placeholder: "https://www.yourdomain.com" },
+            { name: "og_image_url", label: "Share Image (1200×630, shown on WhatsApp / LinkedIn / X / Facebook)", type: "image" },
             { name: "primary_color", label: "Primary Color", type: "color", placeholder: "#0f766e" },
             { name: "accent_color", label: "Accent Color", type: "color", placeholder: "#34d399" },
             { name: "favicon_url", label: "Favicon", type: "image" },

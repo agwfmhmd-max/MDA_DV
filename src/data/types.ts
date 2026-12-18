@@ -100,10 +100,17 @@ export type SocialLink = Translated<"platform"> & {
   sort_order: number;
 };
 
-export type SiteSettings = Translated<"site_title" | "site_description"> & {
+export type SiteSettings = Translated<"site_title" | "site_description" | "keywords"> & {
   id: string;
   site_title: string;
   site_description: string;
+  /** Official public domain, e.g. https://www.example.com — drives canonical URLs, sitemap and social tags. */
+  site_url?: string | null;
+  /** Absolute image URL used when the site is shared (1200×630 recommended). */
+  og_image_url?: string | null;
+  /** Comma-separated SEO keywords (English; `_fr` / `_ar` variants optional). */
+  keywords?: string | null;
+  updated_at?: string;
   primary_color: string | null;
   accent_color: string | null;
   favicon_url: string | null;
@@ -118,3 +125,6 @@ export type Message = {
   read: boolean;
   created_at: string;
 };
+
+/** Site settings row; `id` is absent while the built-in defaults are used. */
+export type SiteSettingsLike = Omit<SiteSettings, "id"> & { id?: string };

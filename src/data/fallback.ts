@@ -59,6 +59,14 @@ export const fallbackSiteSettings: Omit<SiteSettings, "id"> = {
     "Mohamed Dah Agove – Étudiant en troisième année de Banque et Assurance à l'ISCAE et développeur de logiciels, créant des solutions numériques pour la finance, l'éducation et la gestion d'entreprise.",
   site_description_ar:
     "Mohamed Dah Agove – طالب في السنة الثالثة بنوك وتأمين في ISCAE ومطوّر برمجيات يبني حلولاً رقمية في المالية والتعليم وإدارة المؤسسات.",
+  keywords:
+    "Mohamed Dah Agove, Mauritania, ISCAE, Banque et Assurance, software developer, web developer, React, TypeScript, Supabase, Nouakchott, banking, finance",
+  keywords_fr:
+    "Mohamed Dah Agove, Mauritanie, ISCAE, Banque et Assurance, développeur de logiciels, développeur web, React, TypeScript, Supabase, Nouakchott, banque, finance",
+  keywords_ar:
+    "Mohamed Dah Agove, موريتانيا, ISCAE, البنوك والتأمين, مطور برمجيات, مطور ويب, React, TypeScript, Supabase, نواكشوط, المصارف, المالية",
+  site_url: null,
+  og_image_url: null,
   primary_color: null,
   accent_color: null,
   favicon_url: null,

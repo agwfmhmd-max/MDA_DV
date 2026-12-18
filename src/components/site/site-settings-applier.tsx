@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { localizedValue } from "@/lib/localized";
-import { useProfile, useSiteSettings } from "@/lib/portfolio";
+import { useSiteSettings } from "@/lib/portfolio";
 import { isValidColor, readableForeground } from "@/lib/color";
 
 /**
@@ -39,7 +39,6 @@ function setVars(names: readonly string[], value: string | null) {
 export function SiteSettingsApplier() {
   const { lang } = useI18n();
   const { data: settings } = useSiteSettings();
-  const { data: profile } = useProfile();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   // ---- brand colours (every page, including the dashboard) -----------------
@@ -54,18 +53,23 @@ export function SiteSettingsApplier() {
     setVars(COLOR_VARS.accentFg, okAccent ? readableForeground(accent) : null);
   }, [settings.primary_color, settings.accent_color]);
 
-  // ---- favicon ------------------------------------------------------------
+  // ---- favicon (replaces every <link rel="icon"> + the touch icon; restores defaults when emptied) ----
   useEffect(() => {
-    const link = document.head.querySelector<HTMLLinkElement>('link[rel~="icon"]');
-    if (!link) return;
-    if (!link.dataset["defaultHref"]) link.dataset["defaultHref"] = link.getAttribute("href") ?? "";
+    const links = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel~="icon"], link[rel="apple-touch-icon"]'));
     const custom = settings.favicon_url?.trim();
-    if (custom) {
-      link.setAttribute("href", custom);
-      link.removeAttribute("type");
-    } else {
-      link.setAttribute("href", link.dataset["defaultHref"] || "/favicon.ico");
-    }
+    links.forEach((link) => {
+      if (link.dataset["defaultHref"] === undefined) {
+        link.dataset["defaultHref"] = link.getAttribute("href") ?? "";
+        link.dataset["defaultType"] = link.getAttribute("type") ?? "";
+      }
+      if (custom) {
+        link.setAttribute("href", custom);
+        link.removeAttribute("type");
+      } else {
+        link.setAttribute("href", link.dataset["defaultHref"] ?? "");
+        if (link.dataset["defaultType"]) link.setAttribute("type", link.dataset["defaultType"]);
+      }
+    });
   }, [settings.favicon_url]);
 
   // ---- title / SEO (public pages only — the dashboard sets its own title) ----
@@ -86,32 +90,13 @@ export function SiteSettingsApplier() {
         upsertMeta("property", "og:description", description);
         upsertMeta("name", "twitter:description", description);
       }
-      if (profile.profile_image) {
-        upsertMeta("property", "og:image", profile.profile_image);
-        upsertMeta("name", "twitter:image", profile.profile_image);
-      }
-
-      const name = localizedValue(profile, "full_name", lang) || profile.full_name;
-      const jobTitle = localizedValue(profile, "headline", lang) || profile.headline;
-      const ld = document.head.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
-      if (ld) {
-        try {
-          const json = JSON.parse(ld.textContent ?? "{}") as Record<string, unknown>;
-          if (name) json["name"] = name;
-          if (jobTitle) json["jobTitle"] = jobTitle;
-          if (description) json["description"] = description;
-          ld.textContent = JSON.stringify(json);
-        } catch {
-          /* leave the static JSON-LD untouched */
-        }
-      }
     };
 
     apply();
     // The router re-writes <title> right after navigation; re-assert ours once it settled.
     const timer = window.setTimeout(apply, 150);
     return () => window.clearTimeout(timer);
-  }, [pathname, lang, settings, profile]);
+  }, [pathname, lang, settings]);
 
   return null;
 }

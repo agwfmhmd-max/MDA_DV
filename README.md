@@ -98,3 +98,27 @@ the visitor's browser. "Do Not Track", bots and your own signed-in visits are no
 *insert* events; only the admin can read them (Row Level Security).
 
 If the dashboard says "This account is not an administrator", run the SQL it displays once in Supabase.
+
+
+## SEO & Google Search Console
+
+Everything is generated on the server from the database, so crawlers and social-media bots see your real
+content and your dashboard edits (no JavaScript needed):
+
+- `<title>`, description, keywords, `robots` (max-image-preview / max-snippet), **canonical**, **hreflang**
+  (`en`, `fr`, `ar`, `x-default`) — each language has its own crawlable URL: `/`, `/?lang=fr`, `/?lang=ar`
+- Open Graph + Twitter cards (title, description, 1200×630 image, locale)
+- **JSON-LD** graph: `WebSite`, `Person` (jobTitle, skills, schools, social profiles), `ProfilePage`, projects `ItemList`
+- `/sitemap.xml` (absolute URLs + hreflang alternates + `lastmod`) and `/robots.txt` — both generated dynamically
+- Favicon set (ico / svg / png), Apple touch icon, web manifest, default share image (`public/og-image.png`)
+- The first HTML already contains the database content (no flash of default content)
+
+**Google verification:** the file `public/google970e8c62a450c8fc.html` is served at
+`https://YOUR-DOMAIN/google970e8c62a450c8fc.html` with exactly the content Google gave you.
+
+**Do this once the site is deployed:**
+1. Dashboard → **Site Settings** → set **Official Site URL** (e.g. `https://www.yourdomain.com`) and a
+   **Share Image**. Until you do, the URL of the host that served the request is used.
+2. Search Console → add the property for that same domain → *Verify* (HTML file method).
+3. Search Console → **Sitemaps** → submit `sitemap.xml`. Then *URL Inspection* → *Request indexing*.
+4. Keep one public domain: redirect `*.vercel.app` preview/branch URLs to it (Vercel → Domains) to avoid duplicates.

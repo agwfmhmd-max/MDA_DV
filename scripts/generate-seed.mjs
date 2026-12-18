@@ -52,7 +52,7 @@ out.push(`-- ===================================================================
 out.push(
   block("profile", [...i18n(["full_name", "headline", "bio", "location"]), "email", "github_url", "linkedin_url", "whatsapp_url"], [data.fallbackProfile]),
 );
-out.push(block("site_settings", [...i18n(["site_title", "site_description"])], [data.fallbackSiteSettings]));
+out.push(block("site_settings", [...i18n(["site_title", "site_description", "keywords"])], [data.fallbackSiteSettings]));
 out.push(
   block(
     "education",

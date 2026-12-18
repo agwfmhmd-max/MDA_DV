@@ -9,46 +9,51 @@ import { Projects } from "@/components/site/projects";
 import { Journey } from "@/components/site/journey";
 import { Contact } from "@/components/site/contact";
 import { FinalCta, Footer } from "@/components/site/footer";
+import { getHomePayload } from "@/lib/seo.functions";
+import { isSeoLang, seoHead, type SeoLang, type SeoMeta } from "@/lib/seo";
+import { seedPortfolioQueries } from "@/lib/portfolio";
 
-const TITLE = "Mohamed Dah Agove | Banque & Assurance Student & Software Developer";
-const DESCRIPTION =
+/** Used only if the server could not build the SEO data (never expected). */
+const FALLBACK_TITLE = "Mohamed Dah Agove | Banque & Assurance Student & Software Developer";
+const FALLBACK_DESCRIPTION =
   "Mohamed Dah Agove – Third-year Banque et Assurance student at ISCAE and Software Developer building digital solutions in finance, education and enterprise management.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "profile" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-    ],
-    links: [{ rel: "canonical", href: "/" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Person",
-          name: "Mohamed Dah Agove",
-          jobTitle: "Banque & Assurance Student · Software Developer",
-          description: DESCRIPTION,
-          alumniOf:
-            "Institut Supérieur de Comptabilité et d'Administration des Entreprises (ISCAE)",
-          address: { "@type": "PostalAddress", addressCountry: "MR" },
-        }),
-      },
-    ],
-  }),
+  // `?lang=fr|ar` is the crawlable URL of each language version (see hreflang in <head>).
+  validateSearch: (search: Record<string, unknown>): { lang?: SeoLang | undefined } =>
+    isSeoLang(search["lang"]) ? { lang: search["lang"] } : {},
+  loaderDeps: ({ search }) => ({ lang: search.lang ?? "en" }),
+  loader: async ({ deps, context }): Promise<{ seo: SeoMeta | null }> => {
+    try {
+      const payload = await getHomePayload({ data: { lang: deps.lang } });
+      seedPortfolioQueries(context.queryClient, payload.content);
+      return { seo: payload.seo };
+    } catch {
+      return { seo: null };
+    }
+  },
+  head: ({ loaderData }) => {
+    if (loaderData?.seo) return seoHead(loaderData.seo);
+    return {
+      meta: [
+        { title: FALLBACK_TITLE },
+        { name: "description", content: FALLBACK_DESCRIPTION },
+        { name: "robots", content: "index, follow" },
+      ],
+    };
+  },
   component: Home,
 });
 
 function Home() {
   return (
     <>
+      <a
+        href="#main"
+        className="sr-only z-[70] rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+      >
+        Skip to content
+      </a>
       <Navbar />
       <main id="main">
         <Hero />

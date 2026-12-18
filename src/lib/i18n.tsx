@@ -567,7 +567,7 @@ Object.assign(en, {
   "admin.color.reset": "Reset to default",
   "admin.color.hint": "Hex (#0f766e) or any CSS color. Leave empty to use the default theme.",
   "admin.settings.hint":
-    "Site title and description (also used for SEO and the browser tab), brand colors and favicon.",
+    "Site title and description (also used for SEO and the browser tab), brand colors and favicon. Set the official domain and a share image for strong SEO.",
 });
 
 Object.assign(fr, {
@@ -883,6 +883,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [overrides, setOverrides] = useState<Overrides>({});
 
   useEffect(() => {
+    // An explicit ?lang=fr|ar|en in the URL (used by hreflang / shared links) wins over the saved choice.
+    const fromUrl = new URLSearchParams(window.location.search).get("lang") as Lang | null;
+    if (fromUrl && fromUrl in dicts) {
+      window.localStorage.setItem(STORAGE_KEY, fromUrl);
+      setLangState(fromUrl);
+      return;
+    }
     const stored = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
     if (stored && stored in dicts) setLangState(stored);
   }, []);

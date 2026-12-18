@@ -132,7 +132,7 @@ function HeroVisual({ profileImage, name }: { profileImage: string | null; name:
   const bars = [38, 56, 44, 72, 60, 88, 76];
 
   return (
-    <div className="reveal is-visible relative mx-auto w-full max-w-md pb-10">
+    <div className="reveal is-visible relative mx-auto w-full max-w-md pb-16 sm:pb-20">
       <div className="absolute -inset-10 rounded-[3rem] bg-mint/15 blur-3xl" aria-hidden="true" />
 
       {/* portrait / monogram */}
@@ -189,7 +189,7 @@ function HeroVisual({ profileImage, name }: { profileImage: string | null; name:
         </dl>
       </div>
 
-      <div className="glass absolute -bottom-2 start-2 hidden max-w-[16rem] items-start gap-2 rounded-3xl p-4 text-xs leading-relaxed text-muted-foreground shadow-lift sm:flex">
+      <div className="glass absolute bottom-0 start-2 hidden max-w-[16rem] items-start gap-2 rounded-3xl p-4 text-xs leading-relaxed text-muted-foreground shadow-lift sm:flex">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
         <span>{t("hero.card.note")}</span>
       </div>

@@ -112,6 +112,9 @@ create table if not exists public.site_settings (
   id uuid primary key default gen_random_uuid(),
   site_title text not null, site_title_fr text, site_title_ar text,
   site_description text, site_description_fr text, site_description_ar text,
+  keywords text, keywords_fr text, keywords_ar text,
+  site_url text check (site_url is null or char_length(site_url) <= 300),
+  og_image_url text check (og_image_url is null or char_length(og_image_url) <= 1000),
   primary_color text, accent_color text, favicon_url text,
   updated_at timestamptz not null default now()
 );
