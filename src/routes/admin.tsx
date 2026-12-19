@@ -27,6 +27,7 @@ import {
   Copy,
   RefreshCw,
   MoreHorizontal,
+  Globe2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -247,8 +248,16 @@ function AdminPage() {
 
         <button
           type="button"
+          onClick={() => navigate({ to: "/" })}
+          className="mt-6 flex w-full items-center gap-3 rounded-xl bg-sidebar-accent/60 px-3 py-2.5 text-start text-sm font-semibold text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
+        >
+          <Globe2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{t("admin.viewSite")}</span>
+        </button>
+        <button
+          type="button"
           onClick={signOut}
-          className="mt-6 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm text-sidebar-foreground/70 transition-colors hover:bg-destructive/20 hover:text-sidebar-foreground"
+          className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm text-sidebar-foreground/70 transition-colors hover:bg-destructive/20 hover:text-sidebar-foreground"
         >
           <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">{t("admin.logout")}</span>
@@ -299,8 +308,15 @@ function AdminPage() {
                 </button>
               ))}
             </div>
-            <Button variant="outline" size="sm" className="hidden rounded-full sm:inline-flex" onClick={() => navigate({ to: "/" })}>
-              {t("admin.viewSite")}
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full px-3"
+              aria-label={t("admin.viewSite")}
+              onClick={() => navigate({ to: "/" })}
+            >
+              <Globe2 className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{t("admin.viewSite")}</span>
             </Button>
           </div>
         </header>
@@ -360,6 +376,7 @@ function NotAdminScreen({
   onSignOut: () => void;
 }) {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const sql = `insert into public.user_roles (user_id, role)\nselect id, 'admin' from auth.users where email = '${email.replace(/'/g, "''")}'\non conflict (user_id, role) do nothing;`;
 
   return (
@@ -393,6 +410,10 @@ function NotAdminScreen({
             <RefreshCw className={cn("h-4 w-4", checking && "animate-spin")} aria-hidden="true" />
             {t("admin.noAdmin.recheck")}
           </Button>
+          <Button variant="outline" className="rounded-full" onClick={() => navigate({ to: "/" })}>
+            <Globe2 className="h-4 w-4" aria-hidden="true" />
+            {t("admin.viewSite")}
+          </Button>
           <Button variant="ghost" className="rounded-full" onClick={onSignOut}>
             <LogOut className="h-4 w-4" aria-hidden="true" />
             {t("admin.logout")}
@@ -405,15 +426,22 @@ function NotAdminScreen({
 
 function LockedScreen() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(true);
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
       <div className="max-w-sm text-center">
         <h1 className="text-xl font-semibold">{t("admin.restricted")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("admin.restrictedSub")}</p>
-        <Button className="mt-6" onClick={() => setOpen(true)}>
-          {t("admin.signin")}
-        </Button>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Button className="rounded-full" onClick={() => setOpen(true)}>
+            {t("admin.signin")}
+          </Button>
+          <Button variant="outline" className="rounded-full" onClick={() => navigate({ to: "/" })}>
+            <Globe2 className="h-4 w-4" aria-hidden="true" />
+            {t("admin.viewSite")}
+          </Button>
+        </div>
       </div>
       <DeveloperLogin open={open} onOpenChange={setOpen} />
     </div>
@@ -603,6 +631,7 @@ function useCount(table: string) {
 
 function Overview({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
   const { t, lang } = useI18n();
+  const navigate = useNavigate();
   const projects = useCount("projects");
   const skills = useCount("skills");
   const experience = useCount("experience");
@@ -672,8 +701,16 @@ function Overview({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
 
   return (
     <section>
-      <h1 className="break-words text-2xl font-extrabold sm:text-3xl">{t("admin.welcome")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t("admin.welcomeSub")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-extrabold sm:text-3xl">{t("admin.welcome")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("admin.welcomeSub")}</p>
+        </div>
+        <Button className="rounded-full shadow-glow" onClick={() => navigate({ to: "/" })}>
+          <Globe2 className="h-4 w-4" aria-hidden="true" />
+          {t("admin.viewSite")}
+        </Button>
+      </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {cards.map(({ label, q, Icon, to, accent }) => (

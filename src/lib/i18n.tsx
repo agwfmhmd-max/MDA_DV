@@ -623,6 +623,7 @@ Object.assign(ar, {
 
 // ---- Visitor analytics + admin permission guard ----
 Object.assign(en, {
+  "admin.openDashboard": "Dashboard",
   "admin.stats": "About Numbers",
   "admin.analytics": "Analytics",
   "admin.group.content": "Content",
@@ -700,6 +701,7 @@ Object.assign(en, {
 });
 
 Object.assign(fr, {
+  "admin.openDashboard": "Tableau de bord",
   "admin.stats": "Chiffres (À propos)",
   "admin.analytics": "Statistiques",
   "admin.group.content": "Contenu",
@@ -777,6 +779,7 @@ Object.assign(fr, {
 });
 
 Object.assign(ar, {
+  "admin.openDashboard": "لوحة التحكم",
   "admin.stats": "أرقام قسم «عني»",
   "admin.analytics": "الإحصائيات",
   "admin.group.content": "المحتوى",

@@ -27,7 +27,7 @@ select id, 'admin' from auth.users where email = 'YOUR@EMAIL.COM'
 on conflict (user_id, role) do nothing;
 ```
 
-Setting up a *new* Supabase project instead? Run `supabase/schema.sql`, `supabase/analytics.sql`, then `supabase/seed.sql`
+Setting up a *new* Supabase project instead? Run `supabase/schema.sql`, `supabase/analytics.sql`, `supabase/seed.sql`, then `supabase/auto_counts.sql`
 (generated from `src/data/fallback.ts` with `npm run seed:sql`), then the statement above.
 
 Public visitors get `SELECT` only; every write requires a signed-in user with the `admin` role
@@ -122,3 +122,11 @@ content and your dashboard edits (no JavaScript needed):
 2. Search Console → add the property for that same domain → *Verify* (HTML file method).
 3. Search Console → **Sitemaps** → submit `sitemap.xml`. Then *URL Inspection* → *Request indexing*.
 4. Keep one public domain: redirect `*.vercel.app` preview/branch URLs to it (Vercel → Domains) to avoid duplicates.
+
+
+## Automatic project numbers
+
+The project counts shown on the site (About section "Projects", hero card "Projects shipped" and
+"Platforms in production") are computed by the database every time a project is added, edited or deleted
+(`supabase/auto_counts.sql`) — no redeploy needed. "Platforms in production" counts projects that have a Live URL.
+Because they are automatic, manual edits to those three values are overwritten on the next project change.

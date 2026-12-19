@@ -20,6 +20,7 @@ import { SUPABASE_URL } from "../lib/supabase-config";
 import { Toaster } from "../components/ui/sonner";
 import { SiteSettingsApplier } from "../components/site/site-settings-applier";
 import { AnalyticsTracker } from "../components/site/analytics-tracker";
+import { AdminShortcut } from "../components/site/admin-shortcut";
 
 function NotFoundComponent() {
   return (
@@ -151,6 +152,7 @@ function RootComponent() {
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <SiteSettingsApplier />
             <AnalyticsTracker />
+            <AdminShortcut />
             <Outlet />
             <Toaster position="top-center" />
           </LiveTranslateProvider>
