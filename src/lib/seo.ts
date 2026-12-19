@@ -81,6 +81,14 @@ export function languageUrl(origin: string, lang: SeoLang): string {
   return lang === "en" ? `${origin}/` : `${origin}/?lang=${lang}`;
 }
 
+/** "Mohamed Dah Agove" → "MDA" (only for Latin names of 2–4 words). Used as the brand alias. */
+export function nameAlias(name: string): string | null {
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 4) return null;
+  if (!words.every((w) => /^[A-Za-z\u00C0-\u024F]/.test(w))) return null;
+  return words.map((w) => (w[0] ?? "").toUpperCase()).join("");
+}
+
 function compact<T extends Record<string, unknown>>(obj: T): T {
   Object.keys(obj).forEach((k) => {
     const v = obj[k];
@@ -148,8 +156,13 @@ export function buildSeo(origin: string, lang: SeoLang, content: SeoContent): Se
       })
     : undefined;
 
+  const alias = nameAlias(pick(profile, "full_name", "en") || profile.full_name);
   const otherNames = Array.from(
-    new Set(SEO_LANGS.map((l) => pick(profile, "full_name", l)).filter((n) => n && n !== name)),
+    new Set(
+      [alias, alias ? `${name} (${alias})` : null, ...SEO_LANGS.map((l) => pick(profile, "full_name", l))].filter(
+        (n): n is string => !!n && n !== name,
+      ),
+    ),
   );
 
   const person = compact({
@@ -175,6 +188,7 @@ export function buildSeo(origin: string, lang: SeoLang, content: SeoContent): Se
     "@id": websiteId,
     url: `${origin}/`,
     name,
+    alternateName: alias ? [alias, `${name} (${alias})`] : undefined,
     description,
     inLanguage: SEO_LANGS,
     publisher: { "@id": personId },

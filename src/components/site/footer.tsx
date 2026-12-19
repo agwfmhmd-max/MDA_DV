@@ -6,6 +6,7 @@ import { useLocalized } from "@/lib/localized";
 import { useLiveTr } from "@/lib/live-translate";
 import { useProfile, useSocialLinks } from "@/lib/portfolio";
 import { externalUrl } from "@/lib/links";
+import { nameAlias } from "@/lib/seo";
 import { socialIcon } from "./social-icon";
 
 const LINKS = ["home", "about", "education", "experience", "skills", "projects", "contact"] as const;
@@ -38,6 +39,7 @@ export function Footer() {
   const { data: profile } = useProfile();
   const { data: socials = [] } = useSocialLinks();
 
+  const alias = nameAlias(profile.full_name);
   const visibleSocials = socials
     .map((s) => ({ href: externalUrl(s.url), label: tr(s, "platform") || s.platform, Icon: socialIcon(s.icon, s.platform) }))
     .filter((s) => s.href);
@@ -49,6 +51,7 @@ export function Footer() {
           <p className="font-display text-xl font-extrabold">
             {tr(profile, "full_name")}
             <span className="text-mint">.</span>
+            {alias ? <span className="ms-2 align-middle text-xs font-bold tracking-widest text-muted-foreground">({alias})</span> : null}
           </p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{ltr(profile, "headline")}</p>
         </div>
@@ -88,7 +91,7 @@ export function Footer() {
 
       <div className="mx-auto mt-10 flex w-full max-w-6xl items-center justify-between gap-4 border-t border-border px-4 pt-6 sm:px-6">
         <p className="text-xs text-muted-foreground">
-          © {new Date().getFullYear()} {tr(profile, "full_name")}. {t("footer.rights")}
+          © {new Date().getFullYear()} {tr(profile, "full_name")}{alias ? ` (${alias})` : ""}. {t("footer.rights")}
         </p>
         <a
           href="#home"
