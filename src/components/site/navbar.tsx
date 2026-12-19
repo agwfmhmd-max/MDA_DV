@@ -112,7 +112,7 @@ export function Navbar() {
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-[0.72rem] font-extrabold tracking-wide text-mint-foreground"
               style={{ background: "var(--gradient-accent)" }}
             >
-              {initialsOf(fullName)}
+              {initialsOf(profile.full_name)}
             </span>
             <span className="hidden truncate font-display text-sm font-bold 2xl:inline">
               {firstWords}

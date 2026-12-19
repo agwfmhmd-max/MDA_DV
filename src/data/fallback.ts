@@ -29,7 +29,7 @@ export const fallbackProfile: Profile = {
   id: "fallback",
   full_name: "Mohamed Dah Agove",
   full_name_fr: "Mohamed Dah Agove",
-  full_name_ar: "Mohamed Dah Agove",
+  full_name_ar: "محمد الداه أكوف",
   headline: "Banque & Assurance Student · Software Developer",
   headline_fr: "Étudiant en Banque et Assurance · Développeur de logiciels",
   headline_ar: "طالب بنوك وتأمين · مطوّر برمجيات",
@@ -52,13 +52,13 @@ export const fallbackProfile: Profile = {
 export const fallbackSiteSettings: Omit<SiteSettings, "id"> = {
   site_title: "Mohamed Dah Agove (MDA) | Banque & Assurance Student & Software Developer",
   site_title_fr: "Mohamed Dah Agove (MDA) | Étudiant en Banque et Assurance & Développeur de logiciels",
-  site_title_ar: "Mohamed Dah Agove (MDA) | طالب بنوك وتأمين ومطوّر برمجيات",
+  site_title_ar: "محمد الداه أكوف (MDA) | طالب بنوك وتأمين ومطوّر برمجيات",
   site_description:
-    "Mohamed Dah Agove (MDA) – Third-year Banque et Assurance student at ISCAE and Software Developer building digital solutions in finance, education and enterprise management in Mauritania.",
+    "Mohamed Dah Agove (MDA), third-year Banque et Assurance student at ISCAE. I develop software and web applications for institutions and students.",
   site_description_fr:
-    "Mohamed Dah Agove (MDA) – Étudiant en troisième année de Banque et Assurance à l'ISCAE et développeur de logiciels, créant des solutions numériques pour la finance, l'éducation et la gestion d'entreprise en Mauritanie.",
+    "Mohamed Dah Agove (MDA), étudiant en 3e année de Banque et Assurance à l'ISCAE. Je développe des logiciels et applications web pour institutions et étudiants.",
   site_description_ar:
-    "Mohamed Dah Agove (MDA) – طالب في السنة الثالثة بنوك وتأمين في ISCAE ومطوّر برمجيات يبني حلولاً رقمية في المالية والتعليم وإدارة المؤسسات في موريتانيا.",
+    "محمد الداه أكوف (MDA)، طالب في السنة الثالثة تخصص البنوك والتأمين في ISCAE. أطوّر البرمجيات وأبني تطبيقات ومواقع ويب تساعد المؤسسات والطلاب.",
   keywords:
     "MDA, MDA Mohamed Dah Agove, Mohamed Dah Agove, MDA Mauritania, MDA portfolio, Mauritania, ISCAE, Banque et Assurance, software developer, web developer, React, TypeScript, Supabase, Nouakchott, banking, finance",
   keywords_fr:

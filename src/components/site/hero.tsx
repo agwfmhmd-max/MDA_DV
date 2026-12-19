@@ -97,7 +97,7 @@ export function Hero() {
           </ul>
         </div>
 
-        <HeroVisual profileImage={profile.profile_image} name={name} />
+        <HeroVisual profileImage={profile.profile_image} name={name} initialsSource={profile.full_name} />
       </div>
 
       <a
@@ -127,7 +127,7 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function HeroVisual({ profileImage, name }: { profileImage: string | null; name: string }) {
+function HeroVisual({ profileImage, name, initialsSource }: { profileImage: string | null; name: string; initialsSource: string }) {
   const { t } = useI18n();
   const bars = [38, 56, 44, 72, 60, 88, 76];
 
@@ -147,7 +147,7 @@ function HeroVisual({ profileImage, name }: { profileImage: string | null; name:
             <img src={profileImage} alt={name || "Profile"} className="h-full w-full object-cover" loading="eager" />
           ) : (
             <div className="grid-pattern grid h-full w-full place-items-center">
-              <span className="text-gradient font-display text-6xl font-extrabold">{initials(name)}</span>
+              <span className="text-gradient font-display text-6xl font-extrabold">{initials(initialsSource)}</span>
             </div>
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/30 to-transparent" aria-hidden="true" />

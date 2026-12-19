@@ -156,7 +156,8 @@ export function buildSeo(origin: string, lang: SeoLang, content: SeoContent): Se
       })
     : undefined;
 
-  const alias = nameAlias(pick(profile, "full_name", "en") || profile.full_name);
+  const siteName = pick(profile, "full_name", "en") || profile.full_name;
+  const alias = nameAlias(siteName);
   const otherNames = Array.from(
     new Set(
       [alias, alias ? `${name} (${alias})` : null, ...SEO_LANGS.map((l) => pick(profile, "full_name", l))].filter(
@@ -187,8 +188,15 @@ export function buildSeo(origin: string, lang: SeoLang, content: SeoContent): Se
     "@type": "WebSite",
     "@id": websiteId,
     url: `${origin}/`,
-    name,
-    alternateName: alias ? [alias, `${name} (${alias})`] : undefined,
+    // One site = one name in every language; the other spellings are alternates.
+    name: siteName,
+    alternateName: Array.from(
+      new Set(
+        [alias, alias ? `${siteName} (${alias})` : null, ...SEO_LANGS.map((l) => pick(profile, "full_name", l))].filter(
+          (n): n is string => !!n && n !== siteName,
+        ),
+      ),
+    ),
     description,
     inLanguage: SEO_LANGS,
     publisher: { "@id": personId },
