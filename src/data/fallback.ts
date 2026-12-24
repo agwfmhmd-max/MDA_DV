@@ -65,7 +65,7 @@ export const fallbackSiteSettings: Omit<SiteSettings, "id"> = {
     "MDA, MDA Mohamed Dah Agove, Mohamed Dah Agove, MDA Mauritanie, portfolio MDA, Mauritanie, ISCAE, Banque et Assurance, développeur de logiciels, développeur web, React, TypeScript, Supabase, Nouakchott, banque, finance",
   keywords_ar:
     "MDA, MDA Mohamed Dah Agove, Mohamed Dah Agove, MDA موريتانيا, موقع MDA, موريتانيا, ISCAE, البنوك والتأمين, مطور برمجيات, مطور ويب, React, TypeScript, Supabase, نواكشوط, المصارف, المالية",
-  site_url: "https://mohameddahagove.vercel.app",
+  site_url: "https://www.mohameddahagove.dev",
   og_image_url: null,
   primary_color: null,
   accent_color: null,
